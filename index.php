@@ -1,5 +1,24 @@
 <?php
-include_once "header.php";
+
+session_start();
+
+include_once __DIR__ . "/includes/header.php";
+
+if (isset($_SESSION['login_error'])) {
+
+    echo '<div class="container mt-3">
+            <div class="alert alert-danger">' .
+            htmlspecialchars($_SESSION['login_error']) .
+         '</div>
+          </div>';
+
+    unset($_SESSION['login_error']);
+}
+
+?>
+
+<?php
+include_once __DIR__ ."/includes/header.php";
 ?>
 
 <div class="hero d-flex align-items-center">
@@ -79,5 +98,5 @@ include_once "header.php";
 
 </section>
 <?php
-include_once "footer.php";
+include_once __DIR__ ."/includes/footer.php";
 ?>

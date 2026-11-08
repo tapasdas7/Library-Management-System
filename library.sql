@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS student (
     semester INT,
     address TEXT
 );
-CREATE IF NOT EXISTS TABLE book (
+CREATE TABLE IF NOT EXISTS  book (
     id INT AUTO_INCREMENT PRIMARY KEY,
     isbn VARCHAR(20) UNIQUE,
     title VARCHAR(150) NOT NULL,
@@ -32,7 +32,7 @@ CREATE IF NOT EXISTS TABLE book (
     description TEXT,
     cover_img VARCHAR(255)
 );
-CREATE TABLE IF NOT EXISTSissue (
+CREATE TABLE IF NOT EXISTS issue (
     issue_id INT AUTO_INCREMENT PRIMARY KEY,
     book_id INT NOT NULL,
     student_id INT NOT NULL,
