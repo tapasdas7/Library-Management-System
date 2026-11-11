@@ -64,4 +64,101 @@ class Book
 
         return $book;
     }
+
+function addBook($isbn, $title, $quantity, $edition, $publisher, $publicationYear, $author, $category, $description, $coverImg)
+{
+    $sql = "INSERT INTO book
+            (isbn, title, quantity, edition, publisher,
+             publication_year, author, category, description, cover_img)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+
+    $stmt = $this->conn->prepare($sql);
+
+    $stmt->bind_param(
+        "ssisssssss",
+        $isbn,
+        $title,
+        $quantity,
+        $edition,
+        $publisher,
+        $publicationYear,
+        $author,
+        $category,
+        $description,
+        $coverImg
+    );
+
+    $success = $stmt->execute();
+
+    $stmt->close();
+
+    return $success;
+}
+
+public function updateBook($id, $isbn, $title, $quantity, $edition, $publisher, $publicationYear, $author, $category, $description, $coverImg)
+{
+    $sql = "UPDATE book SET
+            isbn = ?, title = ?, quantity = ?, edition = ?,
+            publisher = ?, publication_year = ?, author = ?,
+            category = ?, description = ?, cover_img = ?
+            WHERE id = ?";
+
+    $stmt = $this->conn->prepare($sql);
+
+    $stmt->bind_param(
+        "ssississssi",
+        $isbn,
+        $title,
+        $quantity,
+        $edition,
+        $publisher,
+        $publicationYear,
+        $author,
+        $category,
+        $description,
+        $coverImg,
+        $id
+    );
+
+    $success = $stmt->execute();
+
+    $stmt->close();
+
+    return $success;
+}
+
+public function deleteBook($id)
+{
+    // Check whether this book has any issue records
+    $sql = "SELECT COUNT(*) AS total FROM issue WHERE book_id = ?";
+
+    $stmt = $this->conn->prepare($sql);
+    $stmt->bind_param("i", $id);
+    $stmt->execute();
+
+    $result = $stmt->get_result();
+    $row = $result->fetch_assoc();
+
+    $stmt->close();
+
+    // Do not delete books with issue history
+    if ($row['total'] > 0) {
+        return false;
+    }
+
+    // Delete the book
+    $sql = "DELETE FROM book WHERE id = ?";
+
+    $stmt = $this->conn->prepare($sql);
+    $stmt->bind_param("i", $id);
+
+    $success = $stmt->execute();
+
+    $stmt->close();
+
+    return $success;
+}
+
+
+
 }

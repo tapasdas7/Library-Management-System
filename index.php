@@ -17,9 +17,7 @@ if (isset($_SESSION['login_error'])) {
 
 ?>
 
-<?php
-include_once __DIR__ ."/includes/header.php";
-?>
+
 
 <div class="hero d-flex align-items-center">
     <div class="container">

@@ -1,3 +1,4 @@
+
 <?php
 
 if (session_status() === PHP_SESSION_NONE) {
@@ -8,7 +9,6 @@ function requireStudentLogin() {
 
     if (
         !isset($_SESSION['user_id']) ||
-        !isset($_SESSION['role']) ||
         $_SESSION['role'] !== 'student'
     ) {
 
@@ -19,4 +19,16 @@ function requireStudentLogin() {
 
 }
 
-?>
+function requireAdminLogin() {
+
+    if (
+        !isset($_SESSION['user_id']) ||
+        $_SESSION['role'] !== 'admin'
+    ) {
+
+        header("Location: ../index.php");
+        exit;
+
+    }
+
+}

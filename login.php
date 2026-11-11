@@ -1,8 +1,10 @@
+
 <?php
 
 session_start();
 
 require_once __DIR__ . "/classes/Student.php";
+require_once __DIR__ . "/classes/Admin.php";
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header("Location: index.php");
@@ -10,35 +12,52 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 $role = $_POST['role'] ?? '';
-
-if ($role !== 'student') {
-    header("Location: index.php");
-    exit;
-}
-
 $email = trim($_POST['email'] ?? '');
 $password = $_POST['password'] ?? '';
 
-if (empty($email) || empty($password)) {
-    $_SESSION['login_error'] = "Please enter email and password.";
+if ($email === '' || $password === '') {
+    $_SESSION['login_error'] = "Enter email and password.";
     header("Location: index.php");
     exit;
 }
 
-$studentObj = new Student();
+if ($role === 'student') {
 
-$student = $studentObj->authenticate($email, $password);
+    $userObject = new Student();
 
-if ($student) {
+} elseif ($role === 'admin') {
+
+    $userObject = new Admin();
+
+} else {
+
+    header("Location: index.php");
+    exit;
+
+}
+
+$user = $userObject->authenticate($email, $password);
+
+if ($user) {
 
     session_regenerate_id(true);
 
-    $_SESSION['user_id'] = $student['id'];
-    $_SESSION['user_name'] = $student['name'];
-    $_SESSION['role'] = 'student';
-    $_SESSION['roll_number'] = $student['roll_number'];
+    $_SESSION['user_id'] = $user['id'];
+    $_SESSION['user_name'] = $user['name'];
+    $_SESSION['role'] = $role;
 
-    header("Location: student/dashboard.php");
+    if ($role === 'student') {
+
+        $_SESSION['roll_number'] = $user['roll_number'];
+
+        header("Location: student/dashboard.php");
+
+    } else {
+
+        header("Location: admin/dashboard.php");
+
+    }
+
     exit;
 
 } else {
@@ -49,5 +68,3 @@ if ($student) {
     exit;
 
 }
-
-?>
