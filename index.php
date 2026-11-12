@@ -2,6 +2,11 @@
 
 session_start();
 
+require_once __DIR__ . "/classes/Announcement.php";
+
+$announcementObj = new Announcement();
+$announcements = $announcementObj->getAnnouncements();
+
 include_once __DIR__ . "/includes/header.php";
 
 if (isset($_SESSION['login_error'])) {
@@ -44,6 +49,7 @@ if (isset($_SESSION['login_error'])) {
 </div>
 
 
+
 <section class="container py-5">
 
     <h3 class="fw-bold mb-4">
@@ -53,48 +59,49 @@ if (isset($_SESSION['login_error'])) {
 
     <div class="d-grid gap-3">
 
-        <!-- Announcement 1 -->
-        <div class="card shadow">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <h5 class="card-title mb-0">New Books Added</h5>
-                    <span class="badge bg-success">New</span>
+        <?php if (count($announcements) > 0) { ?>
+
+            <?php foreach ($announcements as $announcement) { ?>
+
+                <div class="card shadow-sm">
+                    <div class="card-body">
+
+                        <h5 class="card-title mb-2">
+                            <?php echo htmlspecialchars($announcement['title']); ?>
+                        </h5>
+
+                        <p class="card-text text-secondary">
+                            <?php echo nl2br(htmlspecialchars($announcement['message'])); ?>
+                        </p>
+
+                        <small class="text-muted">
+                            <i class="bi bi-calendar3 me-1"></i>
+
+                            <?php
+                            echo date(
+                                "F d, Y",
+                                strtotime($announcement['created_at'])
+                            );
+                            ?>
+                        </small>
+
+                    </div>
                 </div>
 
-                <p class="card-text text-secondary">
-                    Explore our newly added collection of books.
-                    Visit the library to check them out.
-                </p>
+            <?php } ?>
 
-                <small class="text-muted">
-                    <i class="bi bi-calendar3 me-1"></i>
-                    November 08, 2026
-                </small>
+        <?php } else { ?>
+
+            <div class="alert alert-info">
+                No announcements available at the moment.
             </div>
-        </div>
 
-        <!-- Announcement 2 -->
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <h5 class="card-title mb-0">Book Return Reminder</h5>
-                    <span class="badge bg-warning text-dark">Important</span>
-                </div>
+        <?php } ?>
 
-                <p class="card-text text-secondary">
-                    Students are requested to return overdue books
-                    as soon as possible.
-                </p>
-
-                <small class="text-muted">
-                    <i class="bi bi-calendar3 me-1"></i>
-                    November 07, 2026
-                </small>
-            </div>
-        </div>
     </div>
 
 </section>
+
 <?php
 include_once __DIR__ ."/includes/footer.php";
 ?>
