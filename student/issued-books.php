@@ -1,8 +1,6 @@
 <?php
-
 require_once __DIR__ . "/../includes/auth.php";
 requireStudentLogin();
-
 require_once __DIR__ . "/../classes/Issue.php";
 
 $issueObj = new Issue();
@@ -13,27 +11,10 @@ function e($value)
     return htmlspecialchars((string)($value ?? ''), ENT_QUOTES, 'UTF-8');
 }
 
-$today = (new DateTimeImmutable('today', new DateTimeZone('Asia/Kolkata')))->format('Y-m-d');
-
+date_default_timezone_set('Asia/Kolkata');
+$today = date('Y-m-d');
+include_once __DIR__ . "/../includes/header.php";
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Issued Books - ABC Library</title>
-    <link rel="stylesheet" href="../bootstrap/bootstrap.min.css">
-    <link rel="stylesheet" href="../style.css">
-</head>
-<body>
-
-<nav class="navbar navbar-expand-lg px-3" style="background-color: #1e293b;" data-bs-theme="dark">
-    <a href="dashboard.php" class="navbar-brand">ABC Library</a>
-    <div class="ms-auto d-flex align-items-center gap-3">
-        <a href="dashboard.php" class="text-white text-decoration-none">Dashboard</a>
-        <a href="../logout.php" class="btn btn-light">Logout</a>
-    </div>
-</nav>
 
 <main class="container py-5">
     <h2 class="fw-bold mb-1">My Issued Books</h2>
@@ -61,7 +42,7 @@ $today = (new DateTimeImmutable('today', new DateTimeZone('Asia/Kolkata')))->for
                                         <div class="d-flex align-items-center gap-2">
                                             <?php if (!empty($book['cover_img'])) { ?>
                                                 <img
-                                                    src="../<?= e(ltrim($book['cover_img'], '/')) ?>"
+                                                    src="<?= $base_url ?><?= e(ltrim($book['cover_img'], '/')) ?>"
                                                     alt=""
                                                     style="width: 42px; height: 56px; object-fit: contain;"
                                                 >
@@ -99,6 +80,6 @@ $today = (new DateTimeImmutable('today', new DateTimeZone('Asia/Kolkata')))->for
     </div>
 </main>
 
-<script src="../bootstrap/bootstrap.bundle.min.js"></script>
-</body>
-</html>
+<?php
+include_once __DIR__ . "/../includes/footer.php";
+?>

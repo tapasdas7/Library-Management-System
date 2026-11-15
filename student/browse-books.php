@@ -1,5 +1,4 @@
 <?php
-
 require_once __DIR__ . "/../includes/auth.php";
 requireStudentLogin();
 
@@ -14,25 +13,8 @@ function e($value)
     return htmlspecialchars((string)($value ?? ''), ENT_QUOTES, 'UTF-8');
 }
 
+include_once __DIR__ . "/../includes/header.php";
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Browse Books - ABC Library</title>
-    <link rel="stylesheet" href="../bootstrap/bootstrap.min.css">
-    <link rel="stylesheet" href="../style.css">
-</head>
-<body>
-
-<nav class="navbar navbar-expand-lg px-3" style="background-color: #1e293b;" data-bs-theme="dark">
-    <a href="dashboard.php" class="navbar-brand">ABC Library</a>
-    <div class="ms-auto d-flex align-items-center gap-3">
-        <a href="dashboard.php" class="text-white text-decoration-none">Dashboard</a>
-        <a href="../logout.php" class="btn btn-light">Logout</a>
-    </div>
-</nav>
 
 <main class="container py-5">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
@@ -69,7 +51,7 @@ function e($value)
                     <div class="card h-100 shadow-sm">
                         <?php if ($coverPath !== '') { ?>
                             <img
-                                src="../<?= e(ltrim($coverPath, '/')) ?>"
+                                src="<?= $base_url ?><?= e(ltrim($coverPath, '/')) ?>"
                                 class="card-img-top"
                                 alt="<?= e($book['title']) ?> cover"
                                 style="height: 230px; object-fit: contain; padding: 12px;"
@@ -107,6 +89,6 @@ function e($value)
     </div>
 </main>
 
-<script src="../bootstrap/bootstrap.bundle.min.js"></script>
-</body>
-</html>
+<?php
+include_once __DIR__ . "/../includes/footer.php";
+?>
