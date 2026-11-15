@@ -3,10 +3,16 @@
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
-    min-height: 500px;
+    min-height: 600px;
 }
-.footer{
-    min-height: 10px;
+.card {
+    transition: transform 0.3s ease;
+}
+.card:hover{
+    transform: translateY(-4px);
+}
+body {
+    overscroll-behavior: none;
 }
 .login-modal {
     min-height: 550px;
