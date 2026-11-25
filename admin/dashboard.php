@@ -1,110 +1,117 @@
-
 <?php
-require_once "../includes/auth.php";
-requireAdminLogin();
+require_once __DIR__ . "/../includes/auth.php";
+requireAdminLogin(); 
 
-require_once "../config/db.php";
-
-$database = new Database();
-$conn = $database->getConnection();
-
-// Total number of books
-$result = $conn->query("SELECT COUNT(*) AS total FROM book");
-$totalBooks = $result->fetch_assoc()['total'];
-
-// Total number of students
-$result = $conn->query("SELECT COUNT(*) AS total FROM student");
-$totalStudents = $result->fetch_assoc()['total'];
-
-// Currently issued books
-$result = $conn->query(
-    "SELECT COUNT(*) AS total FROM issue WHERE return_date IS NULL"
-);
-$issuedBooks = $result->fetch_assoc()['total'];
-
-// Overdue books
-$result = $conn->query(
-    "SELECT COUNT(*) AS total
-     FROM issue
-     WHERE return_date IS NULL AND due_date < CURDATE()"
-);
-$overdueBooks = $result->fetch_assoc()['total'];
+// Include the dynamic header
+include_once __DIR__ . "/../includes/header.php";
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard - ABC Library</title>
-    <link rel="stylesheet" href="../bootstrap/bootstrap.min.css">
-</head>
-<body>
-
-<div class="container mt-5">
-    <h2>Welcome, <?php echo htmlspecialchars($_SESSION['user_name']); ?>!</h2>
-    <p>Admin Dashboard - ABC Library</p>
+<div class="container py-5">
+    <h2 class="fw-bold">Admin Dashboard</h2>
+    <p class="text-secondary">Welcome to the library management control panel.</p>
 
     <div class="row mt-4">
-
-        <div class="col-md-3 mb-3">
-            <div class="card text-center p-3">
-                <h5>Total Books</h5>
-                <h2><?php echo $totalBooks; ?></h2>
+        
+        <!-- Manage Books Card -->
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm dashboard-card">
+                <div class="card-body text-center">
+                    <h1><i class="bi bi-book-half"></i></h1>
+                    <h5 class="card-title">Manage Books</h5>
+                    <p class="card-text">Add, edit, or remove books from the library.</p>
+                    <div class="card-actions">
+                        <a href="manage-books.php" class="btn btn-primary w-100">
+                            View Books
+                        </a>
+                    </div>
+                </div>
             </div>
         </div>
 
-        <div class="col-md-3 mb-3">
-            <div class="card text-center p-3">
-                <h5>Total Students</h5>
-                <h2><?php echo $totalStudents; ?></h2>
+        <!-- Issue Book Card -->
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm dashboard-card">
+                <div class="card-body text-center">
+                    <h1><i class="bi bi-bookmark-plus"></i></h1>
+                    <h5 class="card-title">Issue Book</h5>
+                    <p class="card-text">Assign available library books to registered students.</p>
+                    <div class="card-actions">
+                        <a href="issue-book.php" class="btn btn-primary w-100">
+                            Issue Book
+                        </a>
+                    </div>
+                </div>
             </div>
         </div>
 
-        <div class="col-md-3 mb-3">
-            <div class="card text-center p-3">
-                <h5>Issued Books</h5>
-                <h2><?php echo $issuedBooks; ?></h2>
+        <!-- Return Book Card -->
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm dashboard-card">
+                <div class="card-body text-center">
+                    <h1><i class="bi bi-reply-all"></i></h1>
+                    <h5 class="card-title">Return Book</h5>
+                    <p class="card-text">Process returned books and update library inventory.</p>
+                    <div class="card-actions">
+                        <a href="return-book.php" class="btn btn-primary w-100">
+                            Return Book
+                        </a>
+                    </div>
+                </div>
             </div>
         </div>
 
-        <div class="col-md-3 mb-3">
-            <div class="card text-center p-3">
-                <h5>Overdue Books</h5>
-                <h2><?php echo $overdueBooks; ?></h2>
+        <!-- Manage Students Card -->
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm dashboard-card">
+                <div class="card-body text-center">
+                    <h1><i class="bi bi-person-lines-fill"></i></h1>
+                    <h5 class="card-title">Manage Students</h5>
+                    <p class="card-text">View, edit, or remove registered student accounts.</p>
+                    <div class="card-actions">
+                        <a href="manage-students.php" class="btn btn-primary w-100">
+                            View Students
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Student Card -->
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm dashboard-card">
+                <div class="card-body text-center">
+                    <h1><i class="bi bi-person-add"></i></h1>
+                    <h5 class="card-title">Add Student</h5>
+                    <p class="card-text">Register a new student account into the library system.</p>
+                    <div class="card-actions">
+                        <a href="add-student.php" class="btn btn-primary w-100">
+                            Add Student
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Announcements Card -->
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm dashboard-card">
+                <div class="card-body text-center">
+                    <h1><i class="bi bi-broadcast-pin"></i></h1>
+                    <h5 class="card-title">Announcements</h5>
+                    <p class="card-text">Post and manage library announcements.</p>
+                    <div class="card-actions">
+                        <a href="announcements.php" class="btn btn-primary w-100">
+                            Manage Announcements
+                        </a>
+                    </div>
+                </div>
             </div>
         </div>
 
     </div>
-
-    <hr>
-
-    <h4 class="mt-4">Manage Library</h4>
-
-    <div class="list-group mt-3">
-        <a href="manage-books.php" class="list-group-item list-group-item-action">
-            Manage Books
-        </a>
-        <a href="manage-students.php" class="list-group-item list-group-item-action">
-            Manage Students
-        </a>
-
-        <a href="add-book.php" class="list-group-item list-group-item-action">
-            Add New Book
-        </a>
-        <a href="issue-book.php" class="list-group-item list-group-item-action">
-            Issue Books
-        </a>
-        <a href="return-book.php" class="list-group-item list-group-item-action">
-            Return Books
-        </a>
-        <a href="announcements.php" class="list-group-item list-group-item-action">
-            Manage Announcements
-        </a>
-    </div>
-
-    <a href="../logout.php" class="btn btn-danger mt-4">Logout</a>
 </div>
 
-</body>
-</html>
+<?php
+// Include the dynamic footer
+include_once __DIR__ . "/../includes/footer.php";
+?>

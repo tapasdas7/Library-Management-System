@@ -1,10 +1,8 @@
-
 <?php
-
-require_once "../includes/auth.php";
+require_once __DIR__ . "/../includes/auth.php";
 requireAdminLogin();
 
-require_once "../classes/Issue.php";
+require_once __DIR__ . "/../classes/Issue.php";
 
 $issueObj = new Issue();
 
@@ -33,120 +31,119 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     // Refresh the issued books list
     $issuedBooks = $issueObj->getAllIssuedBooks();
 }
+
+// Include the dynamic header
+include_once __DIR__ . "/../includes/header.php";
 ?>
 
+<main class="container py-5">
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Return Books - ABC Library</title>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold mb-0">Return Books</h2>
+        <a href="dashboard.php" class="btn btn-outline-secondary">Back to Dashboard</a>
+    </div>
 
-    <link rel="stylesheet" href="../bootstrap/bootstrap.min.css">
-</head>
-
-<body>
-
-<div class="container mt-5">
-
-    <h2 class="mb-4">Return Books</h2>
-
-    <?php if (!empty($message)) { ?>
-        <div class="alert alert-success">
-            <?php echo htmlspecialchars($message); ?>
+    <?php if (!empty($message)): ?>
+        <div class="alert alert-success alert-dismissible fade show shadow-sm">
+            <?php echo $message; ?>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
-    <?php } ?>
+    <?php endif; ?>
 
-    <?php if (!empty($error)) { ?>
-        <div class="alert alert-danger">
-            <?php echo htmlspecialchars($error); ?>
+    <?php if (!empty($error)): ?>
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm">
+            <?php echo $error; ?>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
-    <?php } ?>
+    <?php endif; ?>
 
-    <?php if (count($issuedBooks) > 0) { ?>
+    <?php if (count($issuedBooks) > 0): ?>
 
-        <div class="table-responsive">
-            <table class="table table-bordered table-striped">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped align-middle mb-0">
 
-                <thead>
-                    <tr>
-                        <th>Book Title</th>
-                        <th>ISBN</th>
-                        <th>Student Name</th>
-                        <th>Roll Number</th>
-                        <th>Issue Date</th>
-                        <th>Due Date</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Book Title</th>
+                                <th>ISBN</th>
+                                <th>Student Name</th>
+                                <th>Roll Number</th>
+                                <th>Issue Date</th>
+                                <th>Due Date</th>
+                                <th class="text-center">Action</th>
+                            </tr>
+                        </thead>
 
-                <tbody>
+                        <tbody>
 
-                    <?php foreach ($issuedBooks as $book) { ?>
+                            <?php foreach ($issuedBooks as $book): ?>
 
-                        <tr>
-                            <td>
-                                <?php echo htmlspecialchars($book['book_title']); ?>
-                            </td>
+                                <tr>
+                                    <td class="fw-semibold">
+                                        <?php echo $book['book_title']; ?>
+                                    </td>
 
-                            <td>
-                                <?php echo htmlspecialchars($book['isbn'] ?? ''); ?>
-                            </td>
+                                    <td>
+                                        <?php echo $book['isbn'] ?? ''; ?>
+                                    </td>
 
-                            <td>
-                                <?php echo htmlspecialchars($book['student_name']); ?>
-                            </td>
+                                    <td>
+                                        <?php echo htmlspecialchars($book['student_name']); ?>
+                                    </td>
 
-                            <td>
-                                <?php echo htmlspecialchars($book['roll_number']); ?>
-                            </td>
+                                    <td>
+                                        <?php echo htmlspecialchars($book['roll_number']); ?>
+                                    </td>
 
-                            <td>
-                                <?php echo htmlspecialchars($book['issue_date']); ?>
-                            </td>
+                                    <td>
+                                        <?php echo $book['issue_date']; ?>
+                                    </td>
 
-                            <td>
-                                <?php echo htmlspecialchars($book['due_date']); ?>
-                            </td>
+                                    <td>
+                                        <?php echo $book['due_date']; ?>
+                                    </td>
 
-                            <td>
-                                <form method="POST" action="">
-                                    <input type="hidden" name="issue_id"
-                                           value="<?php echo $book['issue_id']; ?>">
+                                    <td class="text-center">
+                                        <form method="POST" action="" class="d-inline">
+                                            <input type="hidden" name="issue_id"
+                                                   value="<?php echo $book['issue_id']; ?>">
 
-                                    <button type="submit"
-                                            class="btn btn-success btn-sm"
-                                            onclick="return confirm('Are you sure you want to return this book?');">
-                                        Return Book
-                                    </button>
-                                </form>
-                            </td>
-                        </tr>
+                                            <button type="submit"
+                                                    class="btn btn-success btn-sm"
+                                                    onclick="return confirm('Are you sure you want to mark this book as returned?');">
+                                                Mark as Returned
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
 
-                    <?php } ?>
+                            <?php endforeach; ?>
 
-                </tbody>
+                        </tbody>
 
-            </table>
+                    </table>
+                </div>
+            </div>
         </div>
 
-    <?php } else { ?>
+    <?php else: ?>
 
-        <div class="alert alert-info">
+        <div class="alert alert-info shadow-sm">
             No books are currently issued.
         </div>
 
-    <?php } ?>
+    <?php endif; ?>
 
-    <a href="dashboard.php" class="btn btn-secondary">
-        Back to Dashboard
-    </a>
+    <div class="mt-4">
+        <a href="dashboard.php" class="btn btn-outline-secondary">
+            Back to Dashboard
+        </a>
+    </div>
 
-</div>
+</main>
 
-<script src="../bootstrap/bootstrap.bundle.min.js"></script>
-
-</body>
-</html>
-
+<?php
+include_once __DIR__ . "/../includes/footer.php";
+?>

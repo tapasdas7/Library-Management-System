@@ -1,9 +1,8 @@
-
 <?php
-require_once "../includes/auth.php";
+require_once __DIR__ . "/../includes/auth.php";
 requireAdminLogin();
 
-require_once "../classes/Student.php";
+require_once __DIR__ . "/../classes/Student.php";
 
 $studentObj = new Student();
 
@@ -109,159 +108,152 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $student['semester'] = $semester;
     $student['address'] = $address;
 }
+
+include_once __DIR__ . "/../includes/header.php";
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
+<main class="container py-5">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Edit Student - ABC Library</title>
-
-    <link rel="stylesheet" href="../bootstrap/bootstrap.min.css">
-</head>
-
-<body>
-
-<div class="container mt-5">
-
-    <h2>Edit Student</h2>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold mb-0">Edit Student</h2>
+        <a href="manage-students.php" class="btn btn-outline-secondary">Back to Students</a>
+    </div>
 
     <?php if (isset($_GET['message']) && $_GET['message'] === 'updated'): ?>
-
-        <div class="alert alert-success">
+        <div class="alert alert-success alert-dismissible fade show shadow-sm">
             Student details updated successfully!
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
-
     <?php endif; ?>
 
     <?php if ($error !== ''): ?>
-
-        <div class="alert alert-danger">
-            <?php echo htmlspecialchars($error); ?>
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm">
+            <?= $error ?>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
-
     <?php endif; ?>
 
-    <form method="POST">
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+            <form method="POST">
 
-        <h5 class="mb-3">Student Information</h5>
+                <h5 class="fw-bold mb-3">Student Information</h5>
 
-        <div class="mb-3">
-            <label class="form-label">Name</label>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label text-secondary small fw-bold">Full Name *</label>
+                        <input
+                            type="text"
+                            name="name"
+                            class="form-control"
+                            value="<?= htmlspecialchars($student['name']) ?>"
+                            required
+                        >
+                    </div>
 
-            <input
-                type="text"
-                name="name"
-                class="form-control"
-                value="<?php echo htmlspecialchars($student['name']); ?>"
-                required
-            >
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label text-secondary small fw-bold">Roll Number *</label>
+                        <input
+                            type="text"
+                            name="roll_number"
+                            class="form-control"
+                            value="<?= htmlspecialchars($student['roll_number']) ?>"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label text-secondary small fw-bold">Email Address *</label>
+                        <input
+                            type="email"
+                            name="email"
+                            class="form-control"
+                            value="<?= htmlspecialchars($student['email']) ?>"
+                            required
+                        >
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label text-secondary small fw-bold">Mobile Number *</label>
+                        <input
+                            type="text"
+                            name="mobile"
+                            class="form-control"
+                            value="<?= htmlspecialchars($student['mobile']) ?>"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label text-secondary small fw-bold">Department *</label>
+                        <input
+                            type="text"
+                            name="department"
+                            class="form-control"
+                            value="<?= htmlspecialchars($student['department']) ?>"
+                            required
+                        >
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label text-secondary small fw-bold">Semester *</label>
+                        <input
+                            type="number"
+                            name="semester"
+                            class="form-control"
+                            value="<?= htmlspecialchars($student['semester']) ?>"
+                            min="1"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label text-secondary small fw-bold">Address *</label>
+                    <textarea
+                        name="address"
+                        class="form-control"
+                        rows="3"
+                        required
+                    ><?= htmlspecialchars($student['address']) ?></textarea>
+                </div>
+
+                <hr class="my-4">
+
+                <h5 class="fw-bold mb-3">Change Password</h5>
+
+                <div class="mb-4">
+                    <label class="form-label text-secondary small fw-bold">New Password</label>
+                    <input
+                        type="password"
+                        name="new_password"
+                        class="form-control"
+                        placeholder="Enter new password"
+                    >
+                    <small class="text-muted">
+                        Leave blank if you don't want to change the password.
+                    </small>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary px-4">
+                        Update Student
+                    </button>
+                    <a href="manage-students.php" class="btn btn-light">
+                        Cancel
+                    </a>
+                </div>
+
+            </form>
         </div>
+    </div>
 
-        <div class="mb-3">
-            <label class="form-label">Email</label>
+</main>
 
-            <input
-                type="email"
-                name="email"
-                class="form-control"
-                value="<?php echo htmlspecialchars($student['email']); ?>"
-                required
-            >
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label">Mobile</label>
-
-            <input
-                type="text"
-                name="mobile"
-                class="form-control"
-                value="<?php echo htmlspecialchars($student['mobile']); ?>"
-                required
-            >
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label">Roll Number</label>
-
-            <input
-                type="text"
-                name="roll_number"
-                class="form-control"
-                value="<?php echo htmlspecialchars($student['roll_number']); ?>"
-                required
-            >
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label">Department</label>
-
-            <input
-                type="text"
-                name="department"
-                class="form-control"
-                value="<?php echo htmlspecialchars($student['department']); ?>"
-                required
-            >
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label">Semester</label>
-
-            <input
-                type="number"
-                name="semester"
-                class="form-control"
-                value="<?php echo htmlspecialchars($student['semester']); ?>"
-                min="1"
-                required
-            >
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label">Address</label>
-
-            <textarea
-                name="address"
-                class="form-control"
-                required
-            ><?php echo htmlspecialchars($student['address']); ?></textarea>
-        </div>
-
-        <hr>
-
-        <h5 class="mb-3">Change Password</h5>
-
-        <div class="mb-3">
-            <label class="form-label">New Password</label>
-
-            <input
-                type="password"
-                name="new_password"
-                class="form-control"
-                placeholder="Enter new password"
-            >
-
-            <small class="text-muted">
-                Leave blank if you don't want to change the password.
-            </small>
-        </div>
-
-        <button type="submit" class="btn btn-primary">
-            Update Student
-        </button>
-
-        <a href="manage-students.php" class="btn btn-secondary">
-            Back
-        </a>
-
-    </form>
-
-</div>
-
-</body>
-</html>
+<?php
+include_once __DIR__ . "/../includes/footer.php";
+?>
