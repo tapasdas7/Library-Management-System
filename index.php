@@ -1,6 +1,7 @@
 <?php
-
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 require_once __DIR__ . "/classes/Announcement.php";
 
@@ -10,22 +11,26 @@ $announcements = $announcementObj->getAnnouncements();
 include_once __DIR__ . "/includes/header.php";
 
 if (isset($_SESSION['login_error'])) {
-
     echo '<div class="container mt-3">
             <div class="alert alert-danger">' .
             htmlspecialchars($_SESSION['login_error']) .
          '</div>
           </div>';
-
     unset($_SESSION['login_error']);
 }
-
 ?>
-
-
 
 <div class="hero d-flex align-items-center">
     <div class="container">
+        
+        <!-- CONDITIONALLY SHOW THIS ALERT -->
+        <?php if (isset($_GET['login_required'])): ?>
+            <div class="alert alert-warning alert-dismissible fade show mt-4 w-50" role="alert">
+                <strong>Login Required!</strong> Please log in to explore the library books.
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        <?php endif; ?>
+
         <div class="row">
             <div class="col-lg-5 col-md-7 text-white">
 
@@ -39,67 +44,58 @@ if (isset($_SESSION['login_error'])) {
                     Your next great read is just a click away.
                 </p>
 
-                <a href="#" class="btn btn-primary rounded-pill px-4 py-3">
-                    Explore Books
-                </a>
-
+                <!-- EXPLORE BUTTON -->
+                <?php if (!isset($_SESSION['user_id'])): ?>
+                    <!-- Not logged in: Reload page with the ?login_required=1 parameter -->
+                    <a href="index.php?login_required=1" class="btn btn-primary rounded-pill px-4 py-3">
+                        Explore Books
+                    </a>
+                <!-- Explore Books as Student -->
+                <?php elseif (isset($_SESSION['role']) && $_SESSION['role'] === 'student'): ?>
+                    <a href="student/browse-books.php" class="btn btn-primary rounded-pill px-4 py-3">
+                        Explore Books
+                    </a>
+                <!-- Explore Books as Admin -->
+                <?php elseif (isset($_SESSION['role']) && $_SESSION['role'] === 'admin'): ?>
+                    <a href="admin/manage-books.php" class="btn btn-primary rounded-pill px-4 py-3">
+                        Explore Books
+                    </a>
+                <?php endif; ?>
             </div>
         </div>
     </div>
 </div>
 
-
-
 <section class="container py-5">
-
     <h3 class="fw-bold mb-4">
         <i class="bi bi-megaphone-fill text-primary me-2"></i>
         Announcements
     </h3>
 
     <div class="d-grid gap-3">
-
         <?php if (count($announcements) > 0) { ?>
-
             <?php foreach ($announcements as $announcement) { ?>
-
                 <div class="card shadow-sm">
                     <div class="card-body">
-
                         <h5 class="card-title mb-2">
                             <?php echo htmlspecialchars($announcement['title']); ?>
                         </h5>
-
                         <p class="card-text text-secondary">
                             <?php echo nl2br(htmlspecialchars($announcement['message'])); ?>
                         </p>
-
                         <small class="text-muted">
                             <i class="bi bi-calendar3 me-1"></i>
-
-                            <?php
-                            echo date(
-                                "F d, Y",
-                                strtotime($announcement['created_at'])
-                            );
-                            ?>
+                            <?php echo date("F d, Y", strtotime($announcement['created_at'])); ?>
                         </small>
-
                     </div>
                 </div>
-
             <?php } ?>
-
         <?php } else { ?>
-
             <div class="alert alert-info">
                 No announcements available at the moment.
             </div>
-
         <?php } ?>
-
     </div>
-
 </section>
 
 <?php

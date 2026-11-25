@@ -1,5 +1,5 @@
 .hero {
-    background-image: url('./assets/hero-img.png');
+    background-image: url('./assets/hero-img.webp');
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
@@ -62,4 +62,15 @@ body {
     .register-section {
         padding: 30px 10px;
     }
+}
+
+ .dashboard-card {
+    height: 100%;
+}
+.dashboard-card .card-body {
+    display: flex;
+    flex-direction: column;
+}
+.dashboard-card .card-actions {
+    margin-top: auto;
 }

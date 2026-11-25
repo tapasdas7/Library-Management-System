@@ -1,9 +1,8 @@
-
 <?php
-require_once "../includes/auth.php";
+require_once __DIR__ . "/../includes/auth.php";
 requireAdminLogin();
 
-require_once "../classes/Student.php";
+require_once __DIR__ . "/../classes/Student.php";
 
 $studentObj = new Student();
 
@@ -29,7 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = "Please fill in all fields.";
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $error = "Please enter a valid email address.";
-    } elseif (!filter_var($semester, FILTER_VALIDATE_INT) || (int)$semester < 1) {
+    } elseif (!is_numeric($semester) || (int)$semester < 1) {
         $error = "Please enter a valid semester.";
     } else {
         try {
@@ -55,89 +54,96 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
+
+include_once __DIR__ . "/../includes/header.php";
 ?>
 
+<main class="container py-5">
 
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Add Student - ABC Library</title>
-    <link rel="stylesheet" href="../bootstrap/bootstrap.min.css">
-</head>
-<body>
-
-<div class="container mt-5">
-
-    <h2>Add New Student</h2>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold mb-0">Add New Student</h2>
+        <a href="manage-students.php" class="btn btn-outline-secondary">Back to Students</a>
+    </div>
 
     <?php if ($success !== ""): ?>
-        <div class="alert alert-success">
-            <?php echo htmlspecialchars($success); ?>
+        <div class="alert alert-success alert-dismissible fade show shadow-sm">
+            <?php echo $success; ?>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     <?php endif; ?>
 
     <?php if ($error !== ""): ?>
-        <div class="alert alert-danger">
-            <?php echo htmlspecialchars($error); ?>
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm">
+            <?php echo $error; ?>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     <?php endif; ?>
 
-    <form method="POST">
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+            <form method="POST">
 
-        <div class="mb-3">
-            <label class="form-label">Name</label>
-            <input type="text" name="name" class="form-control" required>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label text-secondary small fw-bold">Full Name *</label>
+                        <input type="text" name="name" class="form-control" required>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label text-secondary small fw-bold">Roll Number *</label>
+                        <input type="text" name="roll_number" class="form-control" required>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label text-secondary small fw-bold">Email Address *</label>
+                        <input type="email" name="email" class="form-control" required>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label text-secondary small fw-bold">Mobile Number *</label>
+                        <input type="text" name="mobile" class="form-control" required>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label text-secondary small fw-bold">Department *</label>
+                        <input type="text" name="department" class="form-control" required>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label text-secondary small fw-bold">Semester *</label>
+                        <input type="number" name="semester" class="form-control" min="1" required>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label text-secondary small fw-bold">Password *</label>
+                    <input type="password" name="password" class="form-control" required>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label text-secondary small fw-bold">Address *</label>
+                    <textarea name="address" class="form-control" rows="3" required></textarea>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary px-4">
+                        Register Student
+                    </button>
+                    <a href="manage-students.php" class="btn btn-light">
+                        Cancel
+                    </a>
+                </div>
+
+            </form>
         </div>
+    </div>
 
-        <div class="mb-3">
-            <label class="form-label">Email</label>
-            <input type="email" name="email" class="form-control" required>
-        </div>
+</main>
 
-        <div class="mb-3">
-            <label class="form-label">Mobile</label>
-            <input type="text" name="mobile" class="form-control" required>
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label">Password</label>
-            <input type="password" name="password" class="form-control" required>
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label">Roll Number</label>
-            <input type="text" name="roll_number" class="form-control" required>
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label">Department</label>
-            <input type="text" name="department" class="form-control" required>
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label">Semester</label>
-            <input type="number" name="semester" class="form-control" min="1" required>
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label">Address</label>
-            <textarea name="address" class="form-control" required></textarea>
-        </div>
-
-        <button type="submit" class="btn btn-primary">
-            Register Student
-        </button>
-
-        <a href="manage-students.php" class="btn btn-secondary">
-            Back
-        </a>
-
-    </form>
-
-</div>
-
-</body>
-</html>
+<?php
+include_once __DIR__ . "/../includes/footer.php";
+?>

@@ -20,7 +20,7 @@ $base_url = "/25mmce62/library-management-portal/";
     <nav class="navbar navbar-expand-lg shadow-sm" style="background-color: #1e293b;" data-bs-theme="dark">
         <div class="container-fluid">
 
-            <a class="navbar-brand d-flex align-items-center gap-2" href="#">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="<?php echo $base_url; ?>index.php">
                 <img src="<?php echo $base_url; ?>assets/logo.jpeg" alt="Logo" width="50" height="40">
                 ABC Library
             </a>

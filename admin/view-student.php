@@ -1,9 +1,8 @@
-
 <?php
-require_once "../includes/auth.php";
+require_once __DIR__ . "/../includes/auth.php";
 requireAdminLogin();
 
-require_once "../classes/Student.php";
+require_once __DIR__ . "/../classes/Student.php";
 
 $studentObj = new Student();
 
@@ -18,62 +17,69 @@ $student = $studentObj->getProfile($id);
 if (!$student) {
     die("Student not found.");
 }
+
+function e($value)
+{
+    return htmlspecialchars((string)($value ?? ''), ENT_QUOTES, 'UTF-8');
+}
+
+// Include the dynamic header
+include_once __DIR__ . "/../includes/header.php";
 ?>
 
+<main class="container py-5">
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Details - ABC Library</title>
-    <link rel="stylesheet" href="../bootstrap/bootstrap.min.css">
-</head>
-<body>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Student Details</h2>
+            <p class="text-secondary mb-0">Registered information for this student.</p>
+        </div>
+        <a href="manage-students.php" class="btn btn-outline-secondary">
+            Back to Students
+        </a>
+    </div>
 
-<div class="container mt-5">
-
-    <h2>Student Details</h2>
-
-    <div class="card mt-3">
-        <div class="card-body">
-
-            <p><strong>Name:</strong>
-                <?php echo htmlspecialchars($student['name']); ?>
-            </p>
-
-            <p><strong>Email:</strong>
-                <?php echo htmlspecialchars($student['email']); ?>
-            </p>
-
-            <p><strong>Mobile:</strong>
-                <?php echo htmlspecialchars($student['mobile']); ?>
-            </p>
-
-            <p><strong>Roll Number:</strong>
-                <?php echo htmlspecialchars($student['roll_number']); ?>
-            </p>
-
-            <p><strong>Department:</strong>
-                <?php echo htmlspecialchars($student['department']); ?>
-            </p>
-
-            <p><strong>Semester:</strong>
-                <?php echo htmlspecialchars($student['semester']); ?>
-            </p>
-
-            <p><strong>Address:</strong>
-                <?php echo htmlspecialchars($student['address']); ?>
-            </p>
-
-            <a href="manage-students.php" class="btn btn-secondary">
-                Back to Students
-            </a>
-
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-light">
+            <h5 class="mb-0">Student Information</h5>
+        </div>
+        <div class="card-body p-4">
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="text-secondary small">Full Name</div>
+                    <div class="fw-semibold"><?= e($student['name']) ?></div>
+                </div>
+                <div class="col-md-6">
+                    <div class="text-secondary small">Roll Number</div>
+                    <div class="fw-semibold"><?= e($student['roll_number']) ?></div>
+                </div>
+                <div class="col-md-6">
+                    <div class="text-secondary small">Email Address</div>
+                    <div class="fw-semibold"><?= e($student['email']) ?></div>
+                </div>
+                <div class="col-md-6">
+                    <div class="text-secondary small">Mobile Number</div>
+                    <div class="fw-semibold"><?= e($student['mobile']) ?></div>
+                </div>
+                <div class="col-md-6">
+                    <div class="text-secondary small">Department</div>
+                    <div class="fw-semibold"><?= e($student['department']) ?></div>
+                </div>
+                <div class="col-md-6">
+                    <div class="text-secondary small">Semester</div>
+                    <div class="fw-semibold"><?= e($student['semester']) ?></div>
+                </div>
+                <div class="col-12">
+                    <div class="text-secondary small">Address</div>
+                    <div class="fw-semibold"><?= nl2br(e($student['address'])) ?></div>
+                </div>
+            </div>
         </div>
     </div>
 
-</div>
+</main>
 
-</body>
-</html>
+<?php
+// Include the dynamic footer
+include_once __DIR__ . "/../includes/footer.php";
+?>
