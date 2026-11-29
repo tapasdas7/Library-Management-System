@@ -5,56 +5,43 @@ requireAdminLogin();
 require_once __DIR__ . "/../classes/Student.php";
 
 $studentObj = new Student();
-$keyword = trim($_GET['keyword'] ?? '');
-$students = $studentObj->displayStudents($keyword);
+$keyword = "";
 
-// Helper function to keep the HTML clean
-function e($value){
-    return htmlspecialchars((string)($value ?? ''), ENT_QUOTES, 'UTF-8');
+if (isset($_GET['keyword'])) {
+    $keyword = $_GET['keyword'];
 }
+
+$students = $studentObj->displayStudents($keyword);
 
 include_once __DIR__ . "/../includes/header.php";
 ?>
 
 <main class="container py-5">
-
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
         <h2 class="fw-bold mb-0">Manage Students</h2>
     </div>
-
-    <!--Student Delete Alert Messages -->
-    <?php if (isset($_GET['message']) && $_GET['message'] === 'deleted'): ?>
+    <?php if (isset($_GET['message']) && $_GET['message'] == "deleted") { ?>
         <div class="alert alert-success alert-dismissible fade show shadow-sm">
             Student deleted successfully!
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
-    <?php elseif (isset($_GET['message']) && $_GET['message'] === 'not_deleted'): ?>
+    <?php } else if (isset($_GET['message']) && $_GET['message'] == "not_deleted") { ?>
         <div class="alert alert-danger alert-dismissible fade show shadow-sm">
             This student cannot be deleted because issue records exist.
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
-    <?php endif; ?>
-
-    <!-- Search Form -->
+    <?php } ?>
     <form method="GET" class="mb-4">
         <div class="input-group shadow-sm">
-            <input
-                type="search"
-                name="keyword"
-                class="form-control"
-                placeholder="Search by name, email or roll number..."
-                value="<?= e($keyword) ?>"
-            >
+            <input type="search" name="keyword" class="form-control" placeholder="Search by name, email or roll number..." value="<?php echo $keyword; ?>">
             <button type="submit" class="btn btn-primary">
                 Search
             </button>
-            <?php if ($keyword !== ''): ?>
+            <?php if ($keyword != "") { ?>
                 <a href="manage-students.php" class="btn btn-outline-secondary">Clear</a>
-            <?php endif; ?>
+            <?php } ?>
         </div>
     </form>
-
-    <!-- Data Table inside a Card -->
     <div class="shadow-sm border-0">
         <div class="card-body p-0">
             <div class="table-responsive">
@@ -72,46 +59,44 @@ include_once __DIR__ . "/../includes/header.php";
                         </tr>
                     </thead>
                     <tbody>
-                        <?php if (!empty($students)): ?>
-                            <?php foreach ($students as $student): ?>
+                        <?php if (count($students) > 0) { ?>
+                            <?php foreach ($students as $student) { ?>
                                 <tr>
-                                    <td><?= e($student['id']) ?></td>
-                                    <td class="fw-semibold"><?= e($student['name']) ?></td>
-                                    <td><?= e($student['email']) ?></td>
-                                    <td><?= e($student['mobile']) ?></td>
-                                    <td><?= e($student['roll_number']) ?></td>
-                                    <td><?= e($student['department']) ?></td>
-                                    <td><?= e($student['semester']) ?></td>
+                                    <td><?php echo $student['id']; ?></td>
+                                    <td class="fw-semibold"><?php echo $student['name']; ?></td>
+                                    <td><?php echo $student['email']; ?></td>
+                                    <td><?php echo $student['mobile']; ?></td>
+                                    <td><?php echo $student['roll_number']; ?></td>
+                                    <td><?php echo $student['department']; ?></td>
+                                    <td><?php echo $student['semester']; ?></td>
                                     <td class="text-center text-nowrap">
-                                        <a href="view-student.php?id=<?= e($student['id']) ?>" class="btn btn-info btn-sm me-1 text-white">
+                                        <a href="view-student.php?id=<?php echo $student['id']; ?>" class="btn btn-info btn-sm me-1 text-white">
                                             View
                                         </a>
-                                        <a href="edit-student.php?id=<?= e($student['id']) ?>" class="btn btn-warning btn-sm me-1">
+                                        <a href="edit-student.php?id=<?php echo $student['id']; ?>" class="btn btn-warning btn-sm me-1">
                                             Edit
                                         </a>
                                         <form action="delete-student.php" method="POST" onsubmit="return confirm('Are you sure you want to delete this student?');" class="d-inline">
-                                            <input type="hidden" name="id" value="<?= e($student['id']) ?>">
+                                            <input type="hidden" name="id" value="<?php echo $student['id']; ?>">
                                             <button type="submit" class="btn btn-danger btn-sm">
                                                 Delete
                                             </button>
                                         </form>
                                     </td>
                                 </tr>
-                            <?php endforeach; ?>
-                        <?php else: ?>
+                            <?php } ?>
+                        <?php } else { ?>
                             <tr>
-                                <!-- Updated colspan to 8 to match the headers -->
                                 <td colspan="8" class="text-center py-4 text-muted">
                                     No students found.
                                 </td>
                             </tr>
-                        <?php endif; ?>
+                        <?php } ?>
                     </tbody>
                 </table>
             </div>
         </div>
     </div>
-
     <div class="mt-4">
         <a href="add-student.php" class="btn btn-primary">
             Add New Student
@@ -120,7 +105,6 @@ include_once __DIR__ . "/../includes/header.php";
             Back to Dashboard
         </a>
     </div>
-
 </main>
 
 <?php

@@ -60,6 +60,22 @@ include_once __DIR__ . "/../includes/header.php";
             </div>
         </div>
 
+        <!-- Issue History Card -->
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm dashboard-card">
+                <div class="card-body text-center">
+                    <h1><i class="bi bi-clock-history"></i></h1>
+                    <h5 class="card-title">Issue History</h5>
+                    <p class="card-text">View logs of all previously returned books.</p>
+                    <div class="card-actions">
+                        <a href="issue-history.php" class="btn btn-primary w-100">
+                            View History
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- Manage Students Card -->
         <div class="col-md-6 mb-4">
             <div class="card shadow-sm dashboard-card">
@@ -93,7 +109,7 @@ include_once __DIR__ . "/../includes/header.php";
         </div>
 
         <!-- Announcements Card -->
-        <div class="col-md-6 mb-4">
+        <div class="mb-4">
             <div class="card shadow-sm dashboard-card">
                 <div class="card-body text-center">
                     <h1><i class="bi bi-broadcast-pin"></i></h1>

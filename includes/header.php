@@ -1,9 +1,22 @@
-<?php 
+<?php
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
-// Defined base URL to prevent path issues
+
+// Base URL to prevent path issues
 $base_url = "/25mmce62/library-management-portal/";
+$homeLink = $base_url . "index.php";
+$profileLink = $base_url . "admin/dashboard.php";
+
+// Set links according to the user role
+if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
+    if ($_SESSION['role'] == "student") {
+        $homeLink = $base_url . "student/dashboard.php";
+        $profileLink = $base_url . "student/profile.php";
+    } else if ($_SESSION['role'] == "admin") {
+        $homeLink = $base_url . "admin/dashboard.php";
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -16,46 +29,33 @@ $base_url = "/25mmce62/library-management-portal/";
     <link rel="stylesheet" href="<?php echo $base_url; ?>style.css">
 </head>
 <body class="d-flex flex-column min-vh-100">
-
+    <!-- Navigation Bar -->
     <nav class="navbar navbar-expand-lg shadow-sm" style="background-color: #1e293b;" data-bs-theme="dark">
         <div class="container-fluid">
-
             <a class="navbar-brand d-flex align-items-center gap-2" href="<?php echo $base_url; ?>index.php">
                 <img src="<?php echo $base_url; ?>assets/logo.jpeg" alt="Logo" width="50" height="40">
                 ABC Library
             </a>
-
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar">
                 <span class="navbar-toggler-icon"></span>
             </button>
-
             <div class="collapse navbar-collapse" id="navbar">
                 <ul class="navbar-nav ms-auto align-items-center">
-                    
                     <!-- Home Link -->
                     <li class="nav-item">
-                        <a class="nav-link active" href="<?php 
-                            if (isset($_SESSION['user_id']) && isset($_SESSION['role']) && $_SESSION['role'] == 'student') {
-                                echo $base_url . "student/dashboard.php";
-                            } elseif (isset($_SESSION['user_id']) && isset($_SESSION['role']) && $_SESSION['role'] == 'admin') {
-                                echo $base_url . "admin/dashboard.php";
-                            } else {
-                                echo $base_url . "index.php";
-                            }
-                        ?>">Home</a>
+                        <a class="nav-link active" href="<?php echo $homeLink; ?>">Home</a>
                     </li>
-
-                    <?php if(isset($_SESSION['user_id'])): ?>
-                        
-                        <!-- SHOW THIS WHEN LOGGED IN (Profile Dropdown) -->
+                    <?php if (isset($_SESSION['user_id'])) { ?>
+                        <!-- Profile Dropdown for Logged-in Users -->
                         <li class="nav-item dropdown ms-2">
                             <a class="nav-link dropdown-toggle d-flex align-items-center gap-2 text-white" href="#" role="button" data-bs-toggle="dropdown">
                                 <i class="bi bi-person-circle fs-4"></i>
                             </a>
                             <ul class="dropdown-menu dropdown-menu-end shadow">
                                 <li>
-                                    <a class="dropdown-item fw-bold py-2" href="<?php echo $base_url . ($_SESSION['role'] === 'student' ? 'student/profile.php' : 'admin/dashboard.php'); ?>">
-                                        <i class="bi bi-person-badge me-2 text-primary"></i> <?php echo htmlspecialchars($_SESSION['user_name']); ?>
+                                    <a class="dropdown-item fw-bold py-2" href="<?php echo $profileLink; ?>">
+                                        <i class="bi bi-person-badge me-2 text-primary"></i>
+                                        <?php echo $_SESSION['user_name']; ?>
                                     </a>
                                 </li>
                                 <li><hr class="dropdown-divider"></li>
@@ -66,10 +66,8 @@ $base_url = "/25mmce62/library-management-portal/";
                                 </li>
                             </ul>
                         </li>
-
-                    <?php else: ?>
-                        
-                        <!-- SHOW THIS WHEN NOT LOGGED IN (Login Dropdown) -->
+                    <?php } else { ?>
+                        <!-- Login Dropdown for Visitors -->
                         <li class="nav-item dropdown ms-2">
                             <button class="btn btn-light dropdown-toggle" data-bs-toggle="dropdown">
                                 Log in
@@ -87,17 +85,13 @@ $base_url = "/25mmce62/library-management-portal/";
                                 </li>
                             </ul>
                         </li>
-
-                    <?php endif; ?>
-
+                    <?php } ?>
                 </ul>
             </div>
-
         </div>
     </nav>
 
-
-    <!-- student modal -->
+    <!-- Student Login Modal -->
     <div class="modal fade" id="studentModal" tabindex="-1">
         <div class="modal-dialog modal-xl modal-dialog-centered">
             <div class="modal-content login-modal">
@@ -105,7 +99,7 @@ $base_url = "/25mmce62/library-management-portal/";
                 <div class="row g-0">
                     <div class="col-md-6 login-section">
                         <h2 class="fw-bold mb-5">Student Login</h2>
-                        <form action="login.php" method="POST">
+                        <form action="<?php echo $base_url; ?>login.php" method="POST">
                             <input type="hidden" name="role" value="student">
                             <div class="mb-4">
                                 <label class="form-label fs-5">Email Address</label>
@@ -121,7 +115,7 @@ $base_url = "/25mmce62/library-management-portal/";
                     <div class="col-md-6 register-section">
                         <div class="text-center w-100">
                             <h2 class="fw-bold mb-4">Don't Have an Account?</h2>
-                            <a href="student-register.php" class="btn btn-primary btn-lg w-100">Register Here</a>
+                            <a href="<?php echo $base_url; ?>student-register.php" class="btn btn-primary btn-lg w-100">Register Here</a>
                         </div>
                     </div>
                 </div>
@@ -129,7 +123,7 @@ $base_url = "/25mmce62/library-management-portal/";
         </div>
     </div>
 
-    <!-- admin modal -->
+    <!-- Admin Login Modal -->
     <div class="modal fade" id="adminModal" tabindex="-1">
         <div class="modal-dialog modal-xl modal-dialog-centered">
             <div class="modal-content login-modal">
@@ -137,7 +131,7 @@ $base_url = "/25mmce62/library-management-portal/";
                 <div class="row g-0">
                     <div class="col-md-6 login-section">
                         <h2 class="fw-bold mb-5">Admin Login</h2>
-                        <form action="login.php" method="POST">
+                        <form action="<?php echo $base_url; ?>login.php" method="POST">
                             <input type="hidden" name="role" value="admin">
                             <div class="mb-4">
                                 <label class="form-label fs-5">Email Address</label>
@@ -160,5 +154,3 @@ $base_url = "/25mmce62/library-management-portal/";
             </div>
         </div>
     </div>
-
- 

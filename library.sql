@@ -43,6 +43,15 @@ CREATE TABLE IF NOT EXISTS issue (
     FOREIGN KEY (book_id) REFERENCES book(id),
     FOREIGN KEY (student_id) REFERENCES student(id)
 );
+CREATE TABLE IF NOT EXISTS issue_history (
+    history_id INT AUTO_INCREMENT PRIMARY KEY,
+    book_title VARCHAR(150) NOT NULL,
+    student_name VARCHAR(100) NOT NULL,
+    roll_number VARCHAR(30) NOT NULL,
+    issue_date DATE NOT NULL,
+    return_date DATE NOT NULL,
+    received_by VARCHAR(100) NOT NULL
+);
 CREATE TABLE IF NOT EXISTS announcements (
     id INT AUTO_INCREMENT PRIMARY KEY,
     title VARCHAR(150) NOT NULL,

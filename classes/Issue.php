@@ -13,7 +13,6 @@ class Issue
         $this->conn = $this->database->getConnection();
     }
 
-    // Return only the books that are currently issued to the given student.
     function getIssuedBooks($studentId)
     {
         $sql = "SELECT
@@ -46,13 +45,10 @@ class Issue
     {
         // Check available quantity
         $sql = "SELECT quantity FROM book WHERE id = ?";
-
         $stmt = $this->conn->prepare($sql);
         $stmt->bind_param("i", $bookId);
         $stmt->execute();
-
-        $result = $stmt->get_result();
-        $book = $result->fetch_assoc();
+        $book = $stmt->get_result()->fetch_assoc();
         $stmt->close();
 
         if (!$book) {
@@ -60,64 +56,87 @@ class Issue
         }
 
         // Count currently issued copies
-        $sql = "SELECT COUNT(*) AS total
-                FROM issue
-                WHERE book_id = ? AND return_date IS NULL";
-
+        $sql = "SELECT COUNT(*) AS total FROM issue WHERE book_id = ? AND return_date IS NULL";
         $stmt = $this->conn->prepare($sql);
         $stmt->bind_param("i", $bookId);
         $stmt->execute();
-
-        $result = $stmt->get_result();
-        $row = $result->fetch_assoc();
+        $row = $stmt->get_result()->fetch_assoc();
         $stmt->close();
 
-        // Check availability
         if ($row['total'] >= $book['quantity']) {
             return false;
         }
 
         // Insert issue record
-        $sql = "INSERT INTO issue
-                (book_id, student_id, issue_date, due_date)
-                VALUES (?, ?, ?, ?)";
-
+        $sql = "INSERT INTO issue (book_id, student_id, issue_date, due_date) VALUES (?, ?, ?, ?)";
         $stmt = $this->conn->prepare($sql);
-
-        $stmt->bind_param(
-            "iiss",
-            $bookId,
-            $studentId,
-            $issueDate,
-            $dueDate
-        );
-
+        $stmt->bind_param("iiss", $bookId, $studentId, $issueDate, $dueDate);
         $success = $stmt->execute();
         $stmt->close();
 
         return $success;
     }
 
-    function returnBook($issueId)
+    function returnBook($issueId, $adminId)
     {
-        $returnDate = date("Y-m-d");
-
-        $sql = "UPDATE issue
-                SET return_date = ?
-                WHERE issue_id = ?
-                AND return_date IS NULL";
-
+        // Get admin name
+        $sql = "SELECT name FROM admin WHERE id = ?";
         $stmt = $this->conn->prepare($sql);
-        $stmt->bind_param("si", $returnDate, $issueId);
-
-        $success = $stmt->execute();
-
-        // Check whether a record was updated
-        $updated = $stmt->affected_rows;
-
+        $stmt->bind_param("i", $adminId);
+        $stmt->execute();
+        $admin = $stmt->get_result()->fetch_assoc();
         $stmt->close();
 
-        return $success && $updated > 0;
+        $receivedBy = $admin['name'];
+        $returnDate = date("Y-m-d");
+
+        // Fetch issue details
+        $sql = "SELECT
+                    b.title AS book_title,
+                    s.name AS student_name,
+                    s.roll_number,
+                    i.issue_date
+                FROM issue i
+                INNER JOIN book b ON b.id = i.book_id
+                INNER JOIN student s ON s.id = i.student_id
+                WHERE i.issue_id = ?";
+
+        $stmt = $this->conn->prepare($sql);
+        $stmt->bind_param("i", $issueId);
+        $stmt->execute();
+        $record = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+
+        if (!$record) {
+            return false;
+        }
+
+        // Insert into issue_history
+        $sql = "INSERT INTO issue_history
+                (book_title, student_name, roll_number, issue_date, return_date, received_by)
+                VALUES (?, ?, ?, ?, ?, ?)";
+
+        $stmt = $this->conn->prepare($sql);
+        $stmt->bind_param(
+            "ssssss",
+            $record['book_title'],
+            $record['student_name'],
+            $record['roll_number'],
+            $record['issue_date'],
+            $returnDate,
+            $receivedBy
+        );
+        $stmt->execute();
+        $stmt->close();
+
+        // Delete from active issue table
+        $sql = "DELETE FROM issue WHERE issue_id = ?";
+        $stmt = $this->conn->prepare($sql);
+        $stmt->bind_param("i", $issueId);
+        $success = $stmt->execute();
+        $stmt->close();
+
+        return $success;
     }
 
     function getAllIssuedBooks()
@@ -141,12 +160,14 @@ class Issue
 
         $result = $stmt->get_result();
         $issuedBooks = $result->fetch_all(MYSQLI_ASSOC);
-
         $stmt->close();
 
         return $issuedBooks;
     }
-
-
-
+    function getIssueHistory()
+    {
+        $sql = "SELECT * FROM issue_history ORDER BY return_date DESC, history_id DESC";
+        $result = $this->conn->query($sql);
+        return $result->fetch_all(MYSQLI_ASSOC);
+    }
 }
