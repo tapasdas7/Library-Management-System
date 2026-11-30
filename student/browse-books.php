@@ -41,7 +41,7 @@ include_once __DIR__ . "/../includes/header.php";
                 <div class="col-sm-6 col-lg-3">
                     <div class="card h-100 shadow-sm">
                         <?php if ($coverPath != "") { ?>
-                            <img src="<?php echo $base_url . ltrim($coverPath, '/'); ?>" class="card-img-top" alt="<?php echo $book['title']; ?> cover" style="height: 230px; object-fit: contain; padding: 12px;">
+                            <img src="<?php echo $coverPath; ?>" class="card-img-top" alt="<?php echo $book['title']; ?> cover" style="height: 230px; object-fit: contain; padding: 12px;">
                         <?php } else { ?>
                             <div class="bg-light d-flex justify-content-center align-items-center text-secondary" style="height: 230px;">
                                 No cover available

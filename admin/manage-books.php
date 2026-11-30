@@ -59,15 +59,18 @@ include_once __DIR__ . "/../includes/header.php";
                                         <?php } ?>
                                     </td>
                                     <td class="text-center">
-                                        <a href="edit-book.php?id=<?php echo $book['id']; ?>" class="btn btn-warning btn-sm me-1">
-                                            Edit
-                                        </a>
-                                        <form action="delete-book.php" method="POST" onsubmit="return confirm('Are you sure you want to delete this book?');" class="d-inline">
-                                            <input type="hidden" name="id" value="<?php echo $book['id']; ?>">
-                                            <button type="submit" class="btn btn-danger btn-sm">
-                                                Delete
-                                            </button>
-                                        </form>
+                                        <div class="d-flex align-items-center justify-content-center">
+                                            <a href="edit-book.php?id=<?php echo $book['id']; ?>" class="btn btn-warning btn-sm me-1">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <form action="delete-book.php" method="POST" onsubmit="return confirm('Are you sure you want to delete this book?');" class="d-inline">
+                                                <input type="hidden" name="id" value="<?php echo $book['id']; ?>">
+                                                <button type="submit" class="btn btn-danger btn-sm">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+
+                                        </div>
                                     </td>
                                 </tr>
                             <?php } ?>

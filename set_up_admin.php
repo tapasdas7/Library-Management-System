@@ -1,35 +1,35 @@
 <?php
-require_once __DIR__ . "/config/db.php";
 require_once __DIR__ . "/classes/Admin.php";
 
-$database = new Database();
-$conn = $database->getConnection();
+$success = "";
+$error = "";
 
-$result = $conn->query("SELECT COUNT(*) AS total FROM admin");
-$row = $result->fetch_assoc();
+// Handle admin registration
+if ($_SERVER['REQUEST_METHOD'] == "POST") {
+    $name = $_POST['name'];
+    $mobile = $_POST['mobile'];
+    $email = $_POST['email'];
+    $password = $_POST['password'];
+    $ownerCode = $_POST['code'];
 
-$message = "";
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if ($row['total'] > 0) {
-        $message = "Admin account already exists.";
+    if ($ownerCode !== "4833") {
+        $error = "Invalid secret code.";
+    } else if (strlen($password) < 8) {
+        $error = "Password must contain at least 8 characters.";
     } else {
-        $name = $_POST['name'];
-        $mobile = $_POST['mobile'];
-        $email = $_POST['email'];
-        $password = $_POST['password'];
+        $admin = new Admin();
 
-        if ($name === '' || $mobile === '' || $email === '' || strlen($password) < 8) {
-            $message = "Please enter valid details. Password must be at least 8 characters.";
-        } else {
-            $admin = new Admin();
-
-            try {
-                if ($admin->createAdmin($name, $mobile, $email, $password)) {
-                    $message = "Admin account created successfully. Delete set_up_admin.php now.";
-                }
-            } catch (mysqli_sql_exception $e) {
-                $message = "Could not create admin. Check duplicate email or mobile.";
+        try {
+            if ($admin->createAdmin($name, $mobile, $email, $password)) {
+                $success = "Admin account created successfully.";
+            } else {
+                $error = "Unable to create admin account.";
+            }
+        } catch (mysqli_sql_exception $e) {
+            if ($e->getCode() == 1062) {
+                $error = "Email or mobile number already exists.";
+            } else {
+                $error = "Could not create admin account.";
             }
         }
     }
@@ -48,34 +48,45 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div class="card shadow-sm">
             <div class="card-body p-4">
                 <h3 class="mb-4">Create Admin Account</h3>
-                <?php if ($message !== '') { ?>
-                    <div class="alert alert-info">
-                        <?php echo $message; ?>
+
+                <!-- Alert Messages -->
+                <?php if ($success != "") { ?>
+                    <div class="alert alert-success">
+                        <?php echo $success; ?>
                     </div>
                 <?php } ?>
-                <?php if ((int)$row['total'] === 0) { ?>
-                    <form method="POST">
-                        <div class="mb-3">
-                            <label class="form-label">Name</label>
-                            <input type="text" name="name" class="form-control" required>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">Mobile</label>
-                            <input type="text" name="mobile" class="form-control" required>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">Email</label>
-                            <input type="email" name="email" class="form-control" required>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">Password</label>
-                            <input type="password" name="password" class="form-control" minlength="8" required>
-                        </div>
-                        <button class="btn btn-primary w-100">
-                            Create Admin
-                        </button>
-                    </form>
+                <?php if ($error != "") { ?>
+                    <div class="alert alert-danger">
+                        <?php echo $error; ?>
+                    </div>
                 <?php } ?>
+
+                <!-- Admin Registration Form -->
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">Name</label>
+                        <input type="text" name="name" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Mobile</label>
+                        <input type="text" name="mobile" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" name="email" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Password</label>
+                        <input type="password" name="password" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Ownership Code</label>
+                        <input type="password" name="code" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        Create Admin
+                    </button>
+                </form>
             </div>
         </div>
     </div>

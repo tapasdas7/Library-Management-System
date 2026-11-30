@@ -9,15 +9,15 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
-$role = $_POST['role'] ?? '';
-$email = $_POST['email'] ?? '';
-$password = $_POST['password'] ?? '';
+$role = $_POST['role'];
+$email = $_POST['email'] ;
+$password = $_POST['password'];
 
-if ($email === '' || $password === '') {
-    $_SESSION['login_error'] = "Enter email and password.";
-    header("Location: index.php");
-    exit;
-}
+// if ($email === '' || $password === '') {
+//     $_SESSION['login_error'] = "Enter email and password.";
+//     header("Location: index.php");
+//     exit;
+// }
 
 if ($role === 'student') {
     $userObject = new Student();
