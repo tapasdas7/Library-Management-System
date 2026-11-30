@@ -118,7 +118,7 @@ include_once __DIR__ . "/../includes/header.php";
         let password = document.getElementById("password").value;
         let mobileError = document.getElementById("mobileError");
         let passwordError = document.getElementById("passwordError");
-        let mobilePat = /^\+?[0-9]{10,15}$/;
+        let mobilePat = /^[6-9][0-9]{9}$/;
 
         mobileError.innerHTML = "";
         passwordError.innerHTML = "";

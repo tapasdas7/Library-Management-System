@@ -23,7 +23,7 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ABC Library</title>
+    <title>Central Library</title>
     <link rel="stylesheet" href="<?php echo $base_url; ?>bootstrap/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="<?php echo $base_url; ?>style.css">
@@ -33,8 +33,8 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
     <nav class="navbar navbar-expand-lg shadow-sm" style="background-color: #1e293b;" data-bs-theme="dark">
         <div class="container-fluid">
             <a class="navbar-brand d-flex align-items-center gap-2" href="<?php echo $base_url; ?>index.php">
-                <img src="<?php echo $base_url; ?>assets/logo.jpeg" alt="Logo" width="50" height="40">
-                ABC Library
+                <img src="<?php echo $base_url; ?>assets/logo.jpeg" alt="Logo" width="50" height="40" class="rounded">
+                Central Library
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar">
                 <span class="navbar-toggler-icon"></span>
@@ -67,7 +67,9 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
                             </ul>
                         </li>
                     <?php } else { ?>
-                        <!-- Login Dropdown for Visitors -->
+
+
+            <!-- Login Dropdown for Visitors -->
                         <li class="nav-item dropdown ms-2">
                             <button class="btn btn-light dropdown-toggle" data-bs-toggle="dropdown">
                                 Log in
@@ -115,7 +117,9 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
                     <div class="col-md-6 register-section">
                         <div class="text-center w-100">
                             <h2 class="fw-bold mb-4">Don't Have an Account?</h2>
-                            <a href="<?php echo $base_url; ?>student-register.php" class="btn btn-primary btn-lg w-100">Register Here</a>
+                            <p class="text-secondary">
+                                Please contact the library administrator to create your student account.
+                            </p>
                         </div>
                     </div>
                 </div>

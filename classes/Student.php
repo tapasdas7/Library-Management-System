@@ -1,29 +1,20 @@
 <?php
-
 require_once __DIR__ . "/../config/db.php";
-
-class Student
-{
+class Student{
     private $conn;
     private $database;
 
-    function __construct()
-    {
+    function __construct(){
         $this->database = new Database();
         $this->conn = $this->database->getConnection();
     }
 
-    function authenticate($email, $password)
-    {
+    function authenticate($email, $password){
         $sql = "SELECT id, name, email, password, roll_number
-                FROM student
-                WHERE email = ?
-                LIMIT 1";
-
+                FROM student WHERE email = ? LIMIT 1";
         $stmt = $this->conn->prepare($sql);
         $stmt->bind_param("s", $email);
         $stmt->execute();
-
         $result = $stmt->get_result();
         $student = $result->fetch_assoc();
         $stmt->close();
@@ -32,18 +23,15 @@ class Student
             unset($student['password']);
             return $student;
         }
-
         return false;
     }
 
     function register($name, $email, $mobile, $password,
-                      $roll_number, $department, $semester, $address)
+        $roll_number, $department, $semester, $address)
     {
         // Prevent duplicate email addresses or roll numbers.
         $sql = "SELECT id FROM student
-                WHERE email = ? OR roll_number = ?
-                LIMIT 1";
-
+                WHERE email = ? OR roll_number = ? LIMIT 1";
         $stmt = $this->conn->prepare($sql);
         $stmt->bind_param("ss", $email, $roll_number);
         $stmt->execute();
@@ -55,30 +43,16 @@ class Student
         }
 
         $stmt->close();
+        $hashedPassword = password_hash($password,PASSWORD_DEFAULT);
 
-        $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
-
-        $sql = "INSERT INTO student
-                    (name, email, mobile, password, roll_number,
-                     department, semester, address)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+        $sql = "INSERT INTO student (name, email, mobile, password, roll_number,department, semester, address) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 
         $stmt = $this->conn->prepare($sql);
-        $stmt->bind_param(
-            "ssssssis",
-            $name,
-            $email,
-            $mobile,
-            $hashedPassword,
-            $roll_number,
-            $department,
-            $semester,
-            $address
+        $stmt->bind_param("ssssssis",
+            $name,$email,$mobile,$hashedPassword,$roll_number,$department,$semester,$address
         );
-
         $success = $stmt->execute();
         $stmt->close();
-
         return $success;
     }
 
@@ -86,112 +60,73 @@ class Student
     function getProfile($studentId)
     {
         $sql = "SELECT id, name, email, mobile, roll_number,
-                       department, semester, address
-                FROM student
-                WHERE id = ?
-                LIMIT 1";
-
+                    department, semester, address
+                FROM student WHERE id = ? LIMIT 1";
         $stmt = $this->conn->prepare($sql);
         $stmt->bind_param("i", $studentId);
         $stmt->execute();
-
         $result = $stmt->get_result();
         $student = $result->fetch_assoc();
         $stmt->close();
-
         return $student;
     }
 
 
-function displayStudents($keyword = "")
-{
+function displayStudents($keyword = ""){
     $sql = "SELECT id, name, email, mobile, roll_number,
                    department, semester
-            FROM student
-            WHERE name LIKE ?
-               OR email LIKE ?
-               OR roll_number LIKE ?
-            ORDER BY id DESC";
+            FROM student WHERE name LIKE ? OR email LIKE ? OR roll_number LIKE ? ORDER BY id DESC";
 
     $search = "%" . $keyword . "%";
-
     $stmt = $this->conn->prepare($sql);
     $stmt->bind_param("sss", $search, $search, $search);
-
     $stmt->execute();
-
     $result = $stmt->get_result();
-
     $students = [];
-
     while ($row = $result->fetch_assoc()) {
         $students[] = $row;
     }
-
     $stmt->close();
-
     return $students;
 }
 
 
 function updateStudent($id, $name, $email, $mobile,
-                       $rollNumber, $department, $semester, $address)
+        $rollNumber, $department, $semester, $address)
 {
-    $sql = "UPDATE student
-            SET name = ?, email = ?, mobile = ?,
-                roll_number = ?, department = ?,
-                semester = ?, address = ?
-            WHERE id = ?";
+    $sql = "UPDATE student SET name = ?, email = ?, mobile = ?,
+        roll_number = ?, department = ?,semester = ?, address = ?
+        WHERE id = ?";
 
     $stmt = $this->conn->prepare($sql);
-
-    $stmt->bind_param(
-        "sssssisi",
-        $name,
-        $email,
-        $mobile,
-        $rollNumber,
-        $department,
-        $semester,
-        $address,
-        $id
+    $stmt->bind_param("sssssisi",
+        $name,$email,$mobile,$rollNumber,
+        $department,$semester,$address,$id
     );
-
     $success = $stmt->execute();
     $stmt->close();
-
     return $success;
 }
 
-function updatePassword($id, $password)
-{
+function updatePassword($id, $password){
     $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
-
     $sql = "UPDATE student SET password = ? WHERE id = ?";
-
     $stmt = $this->conn->prepare($sql);
     $stmt->bind_param("si", $hashedPassword, $id);
-
     $success = $stmt->execute();
     $stmt->close();
-
     return $success;
 }
 
-function deleteStudent($id)
-{
+function deleteStudent($id){
     // Check whether the student has issue records
-    $sql = "SELECT COUNT(*) AS total
-            FROM issue
+    $sql = "SELECT COUNT(*) AS total FROM issue 
             WHERE student_id = ?";
-
     $stmt = $this->conn->prepare($sql);
     $stmt->bind_param("i", $id);
     $stmt->execute();
-
     $result = $stmt->get_result();
     $row = $result->fetch_assoc();
-
     $stmt->close();
 
     // Prevent deletion if issue history exists
@@ -201,18 +136,10 @@ function deleteStudent($id)
 
     // Delete student
     $sql = "DELETE FROM student WHERE id = ?";
-
     $stmt = $this->conn->prepare($sql);
     $stmt->bind_param("i", $id);
-
     $success = $stmt->execute();
-
     $stmt->close();
-
     return $success;
 }
-
-
-
-
 }
