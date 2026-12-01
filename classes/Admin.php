@@ -8,6 +8,9 @@ class Admin {
         $this->database = new Database();
         $this->conn = $this->database->getConnection();
     }
+    function __destruct(){
+        $this->conn->close();
+    }
 
     function authenticate($email, $password) {
         $sql = "SELECT id, name, email, password
@@ -19,7 +22,6 @@ class Admin {
         $stmt->execute();
         $result = $stmt->get_result();
         $admin = $result->fetch_assoc();
-        $stmt->close();
 
         if ($admin && password_verify($password, $admin['password'])) {
             unset($admin['password']);
@@ -35,7 +37,6 @@ class Admin {
         $stmt = $this->conn->prepare($sql);
         $stmt->bind_param("ssss",$name,$mobile,$email,$hashedPassword);
         $success = $stmt->execute();
-        $stmt->close();
         return $success;
     }
 

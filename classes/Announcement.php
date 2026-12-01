@@ -8,6 +8,9 @@ class Announcement{
         $this->database = new Database();
         $this->conn = $this->database->getConnection();
     }
+    function __destruct(){
+        $this->conn->close();
+    }
 
     // Add a new announcement
     function addAnnouncement($title, $message, $adminId){
@@ -15,7 +18,6 @@ class Announcement{
         $stmt = $this->conn->prepare($sql);
         $stmt->bind_param("ssi", $title, $message, $adminId);
         $success = $stmt->execute();
-        $stmt->close();
         return $success;
     }
 
@@ -30,7 +32,6 @@ class Announcement{
         $stmt->execute();
         $result = $stmt->get_result();
         $announcements = $result->fetch_all(MYSQLI_ASSOC);
-        $stmt->close();
         return $announcements;
     }
 

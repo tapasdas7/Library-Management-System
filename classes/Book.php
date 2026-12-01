@@ -7,6 +7,9 @@ class Book{
         $this->database = new Database();
         $this->conn = $this->database->getConnection();
     }
+    function __destruct(){
+        $this->conn->close();
+    }
 
     // Display all books, or filter by title, author, ISBN or category.
     // available_quantity is calculated from total quantity minus active issues.
@@ -28,19 +31,17 @@ class Book{
                       OR b.author LIKE ?
                       OR b.isbn LIKE ?
                       OR b.category LIKE ?";
-
-            $stmt = $this->conn->prepare($sql . " ORDER BY b.title ASC");
-            $search = "%" . $keyword . "%";
-            $stmt->bind_param("ssss", $search, $search, $search, $search);
-            $stmt->execute();
-            $result = $stmt->get_result();
-            $books = $result->fetch_all(MYSQLI_ASSOC);
-            $stmt->close();
-            return $books;
         }
         $sql .= " ORDER BY b.title ASC";
-        $result = $this->conn->query($sql);
-        return $result->fetch_all(MYSQLI_ASSOC);
+        $stmt = $this->conn->prepare($sql);
+        if ($keyword !== "") {
+            $search = "%" . $keyword . "%";
+            $stmt->bind_param("ssss", $search, $search, $search, $search);
+        }
+        $stmt->execute();
+        $result = $stmt->get_result();
+        $books = $result->fetch_all(MYSQLI_ASSOC);
+        return $books;
     }
 
     function getBookById($id){
@@ -50,7 +51,6 @@ class Book{
         $stmt->execute();
         $result = $stmt->get_result();
         $book = $result->fetch_assoc();
-        $stmt->close();
         return $book;
     }
 
@@ -62,7 +62,6 @@ function addBook($isbn, $title, $quantity, $edition, $publisher, $publicationYea
     $stmt->bind_param(
         "ssisssssss",$isbn,$title,$quantity,$edition,$publisher,$publicationYear,$author,$category,$description,$coverImg);
     $success = $stmt->execute();
-    $stmt->close();
     return $success;
 }
 
@@ -78,7 +77,6 @@ public function updateBook($id, $isbn, $title, $quantity, $edition, $publisher, 
         $publicationYear,$author,$category,$description,$coverImg,$id
     );
     $success = $stmt->execute();
-    $stmt->close();
     return $success;
 }
 
@@ -90,7 +88,6 @@ public function deleteBook($id){
     $stmt->execute();
     $result = $stmt->get_result();
     $row = $result->fetch_assoc();
-    $stmt->close();
 
     // Do not delete books with issue history
     if ($row['total'] > 0) {
@@ -102,7 +99,6 @@ public function deleteBook($id){
     $stmt = $this->conn->prepare($sql);
     $stmt->bind_param("i", $id);
     $success = $stmt->execute();
-    $stmt->close();
     return $success;
 }
 }

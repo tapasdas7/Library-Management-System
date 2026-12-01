@@ -8,6 +8,9 @@ class Issue{
         $this->database = new Database();
         $this->conn = $this->database->getConnection();
     }
+    function __destruct(){
+        $this->conn->close();
+    }
 
     function getIssuedBooks($studentId){
         $sql = "SELECT i.issue_id,i.issue_date,i.due_date,
@@ -22,7 +25,6 @@ class Issue{
         $stmt->execute();
         $result = $stmt->get_result();
         $books = $result->fetch_all(MYSQLI_ASSOC);
-        $stmt->close();
         return $books;
     }
 
@@ -33,7 +35,6 @@ class Issue{
         $stmt->bind_param("i", $bookId);
         $stmt->execute();
         $book = $stmt->get_result()->fetch_assoc();
-        $stmt->close();
 
         if (!$book) {
             return false;
@@ -45,7 +46,6 @@ class Issue{
         $stmt->bind_param("i", $bookId);
         $stmt->execute();
         $row = $stmt->get_result()->fetch_assoc();
-        $stmt->close();
 
         if ($row['total'] >= $book['quantity']) {
             return false;
@@ -56,7 +56,6 @@ class Issue{
         $stmt = $this->conn->prepare($sql);
         $stmt->bind_param("iiss", $bookId, $studentId, $issueDate, $dueDate);
         $success = $stmt->execute();
-        $stmt->close();
         return $success;
     }
 
@@ -66,8 +65,8 @@ class Issue{
         $stmt = $this->conn->prepare($sql);
         $stmt->bind_param("i", $adminId);
         $stmt->execute();
-        $admin = $stmt->get_result()->fetch_assoc();
-        $stmt->close();
+        $rs = $stmt->get_result();
+        $admin = $rs->fetch_assoc();
 
         $receivedBy = $admin['name'];
         $returnDate = date("Y-m-d");
@@ -84,8 +83,8 @@ class Issue{
         $stmt = $this->conn->prepare($sql);
         $stmt->bind_param("i", $issueId);
         $stmt->execute();
-        $record = $stmt->get_result()->fetch_assoc();
-        $stmt->close();
+        $rs = $stmt->get_result();
+        $record = $rs->fetch_assoc();
 
         if (!$record) {
             return false;
@@ -106,14 +105,12 @@ class Issue{
             $receivedBy
         );
         $stmt->execute();
-        $stmt->close();
 
         // Delete from active issue table
         $sql = "DELETE FROM issue WHERE issue_id = ?";
         $stmt = $this->conn->prepare($sql);
         $stmt->bind_param("i", $issueId);
         $success = $stmt->execute();
-        $stmt->close();
         return $success;
     }
 
@@ -131,12 +128,12 @@ class Issue{
         $stmt->execute();
         $result = $stmt->get_result();
         $issuedBooks = $result->fetch_all(MYSQLI_ASSOC);
-        $stmt->close();
         return $issuedBooks;
     }
     function getIssueHistory(){
         $sql = "SELECT * FROM issue_history ORDER BY return_date DESC, history_id DESC";
-        $result = $this->conn->query($sql);
+        $ps = $this->conn->prepare($sql);
+        $result = $ps->execute();
         return $result->fetch_all(MYSQLI_ASSOC);
     }
 }
