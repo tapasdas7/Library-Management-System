@@ -8,6 +8,9 @@ class Student{
         $this->database = new Database();
         $this->conn = $this->database->getConnection();
     }
+    function __destruct(){
+        $this->conn->close();
+    }
 
     function authenticate($email, $password){
         $sql = "SELECT id, name, email, password, roll_number
@@ -17,7 +20,6 @@ class Student{
         $stmt->execute();
         $result = $stmt->get_result();
         $student = $result->fetch_assoc();
-        $stmt->close();
 
         if ($student && password_verify($password, $student['password'])) {
             unset($student['password']);
@@ -38,11 +40,9 @@ class Student{
         $result = $stmt->get_result();
 
         if ($result->num_rows > 0) {
-            $stmt->close();
             return false;
         }
 
-        $stmt->close();
         $hashedPassword = password_hash($password,PASSWORD_DEFAULT);
 
         $sql = "INSERT INTO student (name, email, mobile, password, roll_number,department, semester, address) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
@@ -52,7 +52,6 @@ class Student{
             $name,$email,$mobile,$hashedPassword,$roll_number,$department,$semester,$address
         );
         $success = $stmt->execute();
-        $stmt->close();
         return $success;
     }
 
@@ -67,7 +66,6 @@ class Student{
         $stmt->execute();
         $result = $stmt->get_result();
         $student = $result->fetch_assoc();
-        $stmt->close();
         return $student;
     }
 
@@ -86,7 +84,6 @@ function displayStudents($keyword = ""){
     while ($row = $result->fetch_assoc()) {
         $students[] = $row;
     }
-    $stmt->close();
     return $students;
 }
 
@@ -94,6 +91,20 @@ function displayStudents($keyword = ""){
 function updateStudent($id, $name, $email, $mobile,
         $rollNumber, $department, $semester, $address)
 {
+    // Check duplicate email or roll number
+    $sql = "SELECT id FROM student
+            WHERE (email = ? OR roll_number = ?)
+            AND id != ?";
+
+    $stmt = $this->conn->prepare($sql);
+    $stmt->bind_param("ssi", $email, $rollNumber, $id);
+    $stmt->execute();
+    $result = $stmt->get_result();
+
+    //Prevent if any row is present with the entered email or roll number
+    if ($result->num_rows > 0) {
+        return false;
+    }
     $sql = "UPDATE student SET name = ?, email = ?, mobile = ?,
         roll_number = ?, department = ?,semester = ?, address = ?
         WHERE id = ?";
@@ -104,7 +115,6 @@ function updateStudent($id, $name, $email, $mobile,
         $department,$semester,$address,$id
     );
     $success = $stmt->execute();
-    $stmt->close();
     return $success;
 }
 
@@ -114,7 +124,6 @@ function updatePassword($id, $password){
     $stmt = $this->conn->prepare($sql);
     $stmt->bind_param("si", $hashedPassword, $id);
     $success = $stmt->execute();
-    $stmt->close();
     return $success;
 }
 
@@ -127,9 +136,8 @@ function deleteStudent($id){
     $stmt->execute();
     $result = $stmt->get_result();
     $row = $result->fetch_assoc();
-    $stmt->close();
 
-    // Prevent deletion if issue history exists
+    // Prevent deletion if the student has active issues
     if ($row['total'] > 0) {
         return false;
     }
@@ -139,7 +147,6 @@ function deleteStudent($id){
     $stmt = $this->conn->prepare($sql);
     $stmt->bind_param("i", $id);
     $success = $stmt->execute();
-    $stmt->close();
     return $success;
 }
 }
