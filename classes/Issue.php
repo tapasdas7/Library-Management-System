@@ -133,7 +133,8 @@ class Issue{
     function getIssueHistory(){
         $sql = "SELECT * FROM issue_history ORDER BY return_date DESC, history_id DESC";
         $ps = $this->conn->prepare($sql);
-        $result = $ps->execute();
+        $ps->execute();
+        $result = $ps->get_result();
         return $result->fetch_all(MYSQLI_ASSOC);
     }
 }
